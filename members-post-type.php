@@ -165,14 +165,21 @@ register_deactivation_hook( __FILE__, array( 'MPT_Plugin', 'deactivate' ) );
 
 add_action( 'plugins_loaded', 'init_mpt_plugin' );
 function init_mpt_plugin() {
+	// These constructors read translated option defaults.
+	add_action( 'after_setup_theme', function() {
+		new MPT_Private_Website();
+		new MPT_Security();
+		if ( is_admin() ) {
+			new MPT_Admin_Content_Permissions();
+		}
+	}, 0 );
+
 	// Client
 	new MPT_Main();
 	new MPT_Post_Type();
 	new MPT_Taxonomy();
 	new MPT_Content_Permissions();
-	new MPT_Private_Website();
 	new MPT_Shortcode();
-	new MPT_Security();
 	new MPT_No_Cache();
 	// Compat
 	if ( function_exists( 'PLL' ) &&  function_exists('pll_is_translated_post_type') && pll_is_translated_post_type( MPT_CPT_NAME ) ) {
@@ -185,7 +192,6 @@ function init_mpt_plugin() {
 	if( is_admin() ) {
 
 		// Class admin
-		new MPT_Admin_Content_Permissions();
 		new MPT_Admin_Main();
 		new MPT_Admin_Post_Type();
 		new MPT_Admin_Taxonomy();

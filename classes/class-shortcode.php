@@ -16,7 +16,9 @@ class MPT_Shortcode {
 		new MPT_Shortcode_Change_Password();
 		new MPT_Shortcode_Change_Profile();
 		new MPT_Shortcode_Account();
-		new MPT_Shortcode_Two_Factor();
+		add_action( 'after_setup_theme', function() {
+			new MPT_Shortcode_Two_Factor();
+		}, 0 );
 	}
 
 	/**

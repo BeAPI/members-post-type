@@ -163,17 +163,23 @@ if ( is_admin() ) {
 register_activation_hook( __FILE__, array( 'MPT_Plugin', 'activate' ) );
 register_deactivation_hook( __FILE__, array( 'MPT_Plugin', 'deactivate' ) );
 
-// Allow translated option defaults while registering before MPT_Content_Permissions at priority 1.
-add_action( 'after_setup_theme', 'init_mpt_plugin', 0 );
+add_action( 'plugins_loaded', 'init_mpt_plugin' );
 function init_mpt_plugin() {
+	// These constructors read translated option defaults.
+	add_action( 'after_setup_theme', function() {
+		new MPT_Private_Website();
+		new MPT_Security();
+		if ( is_admin() ) {
+			new MPT_Admin_Content_Permissions();
+		}
+	}, 0 );
+
 	// Client
 	new MPT_Main();
 	new MPT_Post_Type();
 	new MPT_Taxonomy();
 	new MPT_Content_Permissions();
-	new MPT_Private_Website();
 	new MPT_Shortcode();
-	new MPT_Security();
 	new MPT_No_Cache();
 	// Compat
 	if ( function_exists( 'PLL' ) &&  function_exists('pll_is_translated_post_type') && pll_is_translated_post_type( MPT_CPT_NAME ) ) {
@@ -186,7 +192,6 @@ function init_mpt_plugin() {
 	if( is_admin() ) {
 
 		// Class admin
-		new MPT_Admin_Content_Permissions();
 		new MPT_Admin_Main();
 		new MPT_Admin_Post_Type();
 		new MPT_Admin_Taxonomy();
@@ -197,7 +202,7 @@ function init_mpt_plugin() {
 		 * Handle import/export feature :
 		 * - mpt_admin_use_import
 		 * - mpt_admin_use_export
-		 * To deactivate a feature, register the filter before after_setup_theme.
+		 * To deactivate feature, declare the hook in a mu-plugin to be before "plugins_loaded"
 		 *
 		 * @since 0.6.0
 		 * @author Maxime CULEA

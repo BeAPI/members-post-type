@@ -163,7 +163,8 @@ if ( is_admin() ) {
 register_activation_hook( __FILE__, array( 'MPT_Plugin', 'activate' ) );
 register_deactivation_hook( __FILE__, array( 'MPT_Plugin', 'deactivate' ) );
 
-add_action( 'plugins_loaded', 'init_mpt_plugin' );
+// Allow translated option defaults while registering before MPT_Content_Permissions at priority 1.
+add_action( 'after_setup_theme', 'init_mpt_plugin', 0 );
 function init_mpt_plugin() {
 	// Client
 	new MPT_Main();
@@ -196,7 +197,7 @@ function init_mpt_plugin() {
 		 * Handle import/export feature :
 		 * - mpt_admin_use_import
 		 * - mpt_admin_use_export
-		 * To deactivate feature, declare the hook in a mu-plugin to be before "plugins_loaded"
+		 * To deactivate a feature, register the filter before after_setup_theme.
 		 *
 		 * @since 0.6.0
 		 * @author Maxime CULEA

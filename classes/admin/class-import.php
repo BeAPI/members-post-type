@@ -70,7 +70,9 @@
 		$current_line = 1; // use to track current line of the CSV file in case of error
 
 		$handle = fopen( $file, 'r' );
-		while ( ( $data = fgetcsv( $handle, 0, ';', '"', '\\' ) ) !== false ) {
+		// PHP 7.4+ can disable backslash escaping so a trailing backslash cannot hide the closing quote.
+		$escape = PHP_VERSION_ID >= 70400 ? '' : '\\';
+		while ( ( $data = fgetcsv( $handle, 0, ';', '"', $escape ) ) !== false ) {
 			// If the first line is the header, ignore it.
 			if ( $has_header ) {
 				$headers = self::parse_headers( $data );

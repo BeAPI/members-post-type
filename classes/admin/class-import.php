@@ -70,6 +70,12 @@
 		$current_line = 1; // use to track current line of the CSV file in case of error
 
 		$handle = fopen( $file, 'r' );
+		// A UTF-8 spreadsheet signature identifies fields that need no Latin-1 conversion.
+		$is_utf8 = fread( $handle, 3 ) === "\xEF\xBB\xBF";
+		if ( ! $is_utf8 ) {
+			rewind( $handle );
+		}
+
 		// PHP 7.4+ can disable backslash escaping so a trailing backslash cannot hide the closing quote.
 		$escape = PHP_VERSION_ID >= 70400 ? '' : '\\';
 		while ( ( $data = fgetcsv( $handle, 0, ';', '"', $escape ) ) !== false ) {
@@ -87,7 +93,7 @@
 			if ( empty( $data[0] ) || empty( $data[3] ) ) {
 				self::$_rapport_arr['ignore_line'][] = array(
 					'line'      => $current_line,
-					'content'   => utf8_encode( implode( ';', $data ) ),
+					'content'   => $is_utf8 ? implode( ';', $data ) : utf8_encode( implode( ';', $data ) ),
 					'operation' => __( 'missing email and/or username', 'mpt' ),
 					'status'    => 'error'
 				);
@@ -98,7 +104,7 @@
 			$csv_line = array();
 			foreach ( $headers as $header_name => $col_index ) {
 				if ( isset( $data[ $col_index ] ) ) {
-					$csv_line[ $header_name ] = utf8_encode( $data[ $col_index ] );
+					$csv_line[ $header_name ] = $is_utf8 ? $data[ $col_index ] : utf8_encode( $data[ $col_index ] );
 				}
 			}
 

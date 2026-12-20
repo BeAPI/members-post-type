@@ -95,12 +95,14 @@
 
 		$outstream = fopen( "php://output", 'w' );
 
+		// PHP 7.4+ can disable backslash escaping so a trailing backslash cannot hide the closing quote.
+		$escape = PHP_VERSION_ID >= 70400 ? '' : '\\';
 		//Put header titles
-		fputcsv( $outstream, array_map( 'utf8_decode', $header_titles ), ';' );
+		fputcsv( $outstream, array_map( 'utf8_decode', $header_titles ), ';', '"', $escape );
 
 		// Put lines in csv file
 		foreach ( $list as $fields ) {
-			fputcsv( $outstream, array_map( 'utf8_decode', $fields ), ';' );
+			fputcsv( $outstream, array_map( 'utf8_decode', $fields ), ';', '"', $escape );
 		}
 
 		fclose( $outstream );

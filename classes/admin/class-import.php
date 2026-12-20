@@ -70,10 +70,10 @@
 		$current_line = 1; // use to track current line of the CSV file in case of error
 
 		$handle = fopen( $file, 'r' );
-		while ( ( $data = fgetcsv( $handle ) ) !== false ) {
+		while ( ( $data = fgetcsv( $handle, 0, ';', '"', '\\' ) ) !== false ) {
 			// If the first line is the header, ignore it.
 			if ( $has_header ) {
-				$headers = self::parse_headers( $data[0] );
+				$headers = self::parse_headers( $data );
 				if ( empty( $headers ) ) {
 					return false;
 				}
@@ -81,13 +81,11 @@
 				continue;
 			}
 
-			$tmp = explode( ";", $data[0] );
-
 			// If the email of the username are empty, abord and continue with the next line.
-			if ( empty( $tmp[0] ) || empty( $tmp[3] ) ) {
+			if ( empty( $data[0] ) || empty( $data[3] ) ) {
 				self::$_rapport_arr['ignore_line'][] = array(
 					'line'      => $current_line,
-					'content'   => utf8_encode( $data[0] ),
+					'content'   => utf8_encode( implode( ';', $data ) ),
 					'operation' => __( 'missing email and/or username', 'mpt' ),
 					'status'    => 'error'
 				);
@@ -97,7 +95,9 @@
 
 			$csv_line = array();
 			foreach ( $headers as $header_name => $col_index ) {
-				$csv_line[ $header_name ] = utf8_encode( $tmp[ $col_index ] );
+				if ( isset( $data[ $col_index ] ) ) {
+					$csv_line[ $header_name ] = utf8_encode( $data[ $col_index ] );
+				}
 			}
 
 			$rows[] = $csv_line;
@@ -201,7 +201,7 @@
 	/**
 	 * Parse the CSV headers
 	 *
-	 * @param $headers
+	 * @param array $headers
 	 *
 	 * @return array
 	 */
@@ -220,7 +220,6 @@
 			return $default_headers;
 		}
 
-		$headers = explode( ";", $headers );
 		if ( count( $headers ) <= 6 ) {
 			return $default_headers;
 		}
